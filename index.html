@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under 0.5 First Half</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:20px}
+h1{text-align:center;color:#22c55e}
+.sub{text-align:center;color:#cbd5e1}
+.card{background:#162033;border:1px solid #22c55e;border-radius:14px;padding:16px;margin:14px auto;max-width:520px}
+.pick{color:#22c55e;font-weight:bold}
+.small{color:#cbd5e1;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Under 0.5 First Half</h1>
+<p class="sub">Teams 4 za leo - 0-0 Half Time</p>
+<div id="list"><p class="sub">Inapakia teams...</p></div>
+<script>
+fetch('picks.json?v=' + Date.now())
+.then(r => r.json())
+.then(d => {
+  document.getElementById('list').innerHTML =
+    '<p class="sub">' + d.date + '</p>' +
+    d.picks.map((p,i) =>
+      '<div class="card"><b>' + (i+1) + '. ' + p.home + ' vs ' + p.away + '</b><br>' +
+      '<span class="small">' + p.league + ' | ' + p.time + ' EAT</span><br>' +
+      '<span class="pick">Under 0.5 First Half</span><br>' +
+      '<span class="small">0-0 HT: ' + p.home_ht + '/6 + ' + p.away_ht + '/6 = ' + p.total + '/12</span></div>'
+    ).join('');
+})
+.catch(() => {
+  document.getElementById('list').innerHTML = '<p class="sub">Teams zinatayarishwa, rudi baada ya muda mfupi.</p>';
+});
+</script>
+</body>
+</html>
