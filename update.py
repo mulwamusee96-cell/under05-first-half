@@ -15,21 +15,19 @@ LEAGUES = [
     ("Turkish Super Lig", "tur.1", 2), ("Belgian Pro League", "bel.1", 2),
 ]
 
-stats = {}
-fixtures = []
-seen = set()
+months = sorted({(now + timedelta(days=d)).strftime("%Y%m") for d in (-60, -30, 0, 10)})
+print("Miezi:", months)
+stats, fixtures, seen = {}, [], set()
 
 for league, code, tier in LEAGUES:
     total_events = 0
-    for offset in range(-49, 3, 7):
-        start = (now + timedelta(days=offset)).strftime("%Y%m%d")
-        end = (now + timedelta(days=offset + 6)).strftime("%Y%m%d")
+    for month in months:
         url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard"
         try:
-            r = requests.get(url, params={"dates": f"{start}-{end}", "limit": 500}, timeout=20)
+            r = requests.get(url, params={"dates": month, "limit": 500}, timeout=20)
             events = r.json().get("events", [])
         except Exception as e:
-            print(league, "imeshindwa", e)
+            print(league, month, "imeshindwa", e)
             continue
         total_events += len(events)
         for ev in events:
@@ -42,10 +40,11 @@ for league, code, tier in LEAGUES:
                 home, away = teams["home"], teams["away"]
                 date = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(EAT)
                 if ev["status"]["type"]["completed"]:
-                    total = home["linescores"][0]["value"] + away["linescores"][0]["value"]
-                    for t in (home, away):
-                        stats.setdefault(t["team"]["id"], []).append((date, total))
-                elif date >= now - timedelta(hours=2):
+                    if date >= now - timedelta(days=60):
+                        total = home["linescores"][0]["value"] + away["linescores"][0]["value"]
+                        for t in (home, away):
+                            stats.setdefault(t["team"]["id"], []).append((date, total))
+                elif now - timedelta(hours=2) <= date <= now + timedelta(days=3):
                     fixtures.append({
                         "home": home["team"]["displayName"], "away": away["team"]["displayName"],
                         "home_id": home["team"]["id"], "away_id": away["team"]["id"],
