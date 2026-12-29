@@ -66,4 +66,103 @@ for league, code in LEAGUES:
                     total_ht = sum(ht.values())
                     league_ht.setdefault(league, []).append(total_ht)
                     for side, team, opp in (("home", home, away), ("away", away, home)):
-                        tid
+                        tid, oid = team["team"]["id"], opp["team"]["id"]
+                        history.setdefault(tid, []).append({
+                            "date": date, "side": side,
+                            "scored": ht[tid], "conceded": ht[oid],
+                            "early": early[tid] + early[oid],
+                            "total": total_ht,
+                        })
+                elif date.date() == now.date() and date > now:
+                    fixtures.append({
+                        "home": home["team"]["displayName"], "away": away["team"]["displayName"],
+                        "home_id": home["team"]["id"], "away_id": away["team"]["id"],
+                        "league": league, "date": date,
+                    })
+            except Exception:
+                continue
+
+def profile(team_id, side):
+    games = sorted(history.get(team_id, []), key=lambda x: x["date"], reverse=True)
+    sided = [g for g in games if g["side"] == side]
+    chosen = sided[:10] if len(sided) >= 6 else games[:10]
+    if len(chosen) < 8:
+        return None
+    recent = chosen[:5]
+    return {
+        "games": len(chosen),
+        "zeros": sum(1 for g in chosen if g["total"] == 0),
+        "scored": sum(g["scored"] for g in chosen) / len(chosen),
+        "conceded": sum(g["conceded"] for g in chosen) / len(chosen),
+        "early_games": sum(1 for g in chosen if g["early"] > 0),
+        "recent_zeros": sum(1 for g in recent if g["total"] == 0),
+        "recent_total": sum(g["total"] for g in recent) / len(recent),
+    }
+
+qualified = []
+for f in fixtures:
+    h = profile(f["home_id"], "home")
+    a = profile(f["away_id"], "away")
+    if not h or not a:
+        continue
+    league_games = league_ht.get(f["league"], [])
+    league_avg = sum(league_games) / len(league_games) if len(league_games) >= 20 else 0.95
+
+    # Expected first-half goals for each team: attack vs opponent defence,
+    # pulled halfway toward the league average so small samples do not lie.
+    home_xg = (h["scored"] + a["conceded"]) / 2
+    away_xg = (a["scored"] + h["conceded"]) / 2
+    expected = 0.65 * (home_xg + away_xg) + 0.35 * league_avg
+    # Recent form adjustment
+    expected *= 1 + 0.08 * ((h["recent_total"] + a["recent_total"]) / 2 - league_avg)
+    probability = math.exp(-max(expected, 0.05))
+
+    f.update({"h": h, "a": a, "league_avg": league_avg,
+              "expected": expected, "probability": probability})
+
+    if (probability >= 0.55 and h["zeros"] >= 5 and a["zeros"] >= 5
+            and h["early_games"] <= 4 and a["early_games"] <= 4
+            and h["recent_zeros"] >= 2 and a["recent_zeros"] >= 2):
+        qualified.append(f)
+
+qualified.sort(key=lambda x: x["probability"], reverse=True)
+picks = qualified[:4]
+
+print("Mechi za leo:", len(fixtures), "zilizopita uchambuzi:", len(qualified))
+for p in picks:
+    print(p["home"], "vs", p["away"], round(p["probability"] * 100), "%")
+
+with open("picks.json", "w") as fh:
+    json.dump({"date": now.strftime("%d/%m/%Y"), "picks": [
+        {"home": p["home"], "away": p["away"], "league": p["league"],
+         "time": p["date"].strftime("%H:%M"),
+         "probability": round(p["probability"] * 100)} for p in picks
+    ]}, fh, ensure_ascii=False, indent=2)
+
+token = os.environ.get("TELEGRAM_BOT_TOKEN")
+if token:
+    if picks:
+        lines = [f"🔥 UNDER 0.5 FIRST HALF - {now.strftime('%d/%m/%Y')}", ""]
+        for i, p in enumerate(picks, 1):
+            h, a = p["h"], p["a"]
+            lines.append(f"{i}. {p['home']} vs {p['away']}")
+            lines.append(f"   {p['league']} | {p['date'].strftime('%H:%M')} | Uwezekano wa 0-0 HT: {round(p['probability'] * 100)}%")
+            lines.append(f"   HT 0-0 mechi 10: {h['zeros']}/10 + {a['zeros']}/10 | za mwisho 5: {h['recent_zeros']}/5 + {a['recent_zeros']}/5")
+            lines.append(f"   Goals HT kwa mechi: {h['scored']:.2f} dhidi ya {a['conceded']:.2f} | {a['scored']:.2f} dhidi ya {h['conceded']:.2f}")
+            lines.append(f"   Goal dakika 0-30: {h['early_games']}/10 + {a['early_games']}/10")
+        lines.append("")
+        lines.append("✅ Tip: Under 0.5 First Half")
+    else:
+        lines = [
+            f"⚠️ UNDER 0.5 FIRST HALF - {now.strftime('%d/%m/%Y')}",
+            "",
+            "Hakuna pick yenye nguvu leo.",
+            "Hakuna mechi iliyofika 55% baada ya uchambuzi, hatulazimishi bet.",
+        ]
+    lines.append("@mpira_colab_254")
+    r = requests.post(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        json={"chat_id": "@mpira_colab_254", "text": "\n".join(lines)},
+        timeout=20,
+    )
+    print("Telegram:", r.status_code, r.text[:300])
