@@ -15,38 +15,45 @@ LEAGUES = [
     ("Turkish Super Lig", "tur.1", 2), ("Belgian Pro League", "bel.1", 2),
 ]
 
-start = (now - timedelta(days=60)).strftime("%Y%m%d")
-end = (now + timedelta(days=2)).strftime("%Y%m%d")
 stats = {}
 fixtures = []
+seen = set()
 
 for league, code, tier in LEAGUES:
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard"
-    try:
-        r = requests.get(url, params={"dates": f"{start}-{end}", "limit": 1000}, timeout=20)
-        events = r.json().get("events", [])
-    except Exception as e:
-        print(league, "imeshindwa, tunaendelea", e)
-        continue
-    print(league, len(events))
-    for ev in events:
+    total_events = 0
+    for offset in range(-49, 3, 7):
+        start = (now + timedelta(days=offset)).strftime("%Y%m%d")
+        end = (now + timedelta(days=offset + 6)).strftime("%Y%m%d")
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard"
         try:
-            comp = ev["competitions"][0]
-            teams = {c["homeAway"]: c for c in comp["competitors"]}
-            home, away = teams["home"], teams["away"]
-            date = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(EAT)
-            if ev["status"]["type"]["completed"]:
-                total = home["linescores"][0]["value"] + away["linescores"][0]["value"]
-                for t in (home, away):
-                    stats.setdefault(t["team"]["id"], []).append((date, total))
-            elif date >= now - timedelta(hours=2):
-                fixtures.append({
-                    "home": home["team"]["displayName"], "away": away["team"]["displayName"],
-                    "home_id": home["team"]["id"], "away_id": away["team"]["id"],
-                    "league": league, "tier": tier, "date": date,
-                })
-        except Exception:
+            r = requests.get(url, params={"dates": f"{start}-{end}", "limit": 500}, timeout=20)
+            events = r.json().get("events", [])
+        except Exception as e:
+            print(league, "imeshindwa", e)
             continue
+        total_events += len(events)
+        for ev in events:
+            if ev["id"] in seen:
+                continue
+            seen.add(ev["id"])
+            try:
+                comp = ev["competitions"][0]
+                teams = {c["homeAway"]: c for c in comp["competitors"]}
+                home, away = teams["home"], teams["away"]
+                date = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(EAT)
+                if ev["status"]["type"]["completed"]:
+                    total = home["linescores"][0]["value"] + away["linescores"][0]["value"]
+                    for t in (home, away):
+                        stats.setdefault(t["team"]["id"], []).append((date, total))
+                elif date >= now - timedelta(hours=2):
+                    fixtures.append({
+                        "home": home["team"]["displayName"], "away": away["team"]["displayName"],
+                        "home_id": home["team"]["id"], "away_id": away["team"]["id"],
+                        "league": league, "tier": tier, "date": date,
+                    })
+            except Exception:
+                continue
+    print(league, total_events)
 
 def team_ht(team_id):
     games = sorted(stats.get(team_id, []), reverse=True)[:6]
@@ -71,9 +78,10 @@ picks = [{
     "home_ht": f["home_ht"], "away_ht": f["away_ht"], "total": f["total"],
 } for f in pool[:4]]
 
+print("Mechi zinazokuja:", len(fixtures))
 if len(picks) == 4:
     with open("picks.json", "w") as fh:
         json.dump({"date": now.strftime("%d/%m/%Y"), "picks": picks}, fh, ensure_ascii=False, indent=2)
     print("Imetuma teams 4:", picks)
 else:
-    print("Mechi zimepatikana", len(fixtures), "- picks za zamani zimebaki")
+    print("Picks za zamani zimebaki")
