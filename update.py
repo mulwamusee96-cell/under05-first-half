@@ -84,3 +84,20 @@ if len(picks) == 4:
     print("Imetuma teams 4:", picks)
 else:
     print("Picks za zamani zimebaki")
+    
+import os
+token = os.environ.get("TELEGRAM_BOT_TOKEN")
+if token and len(picks) == 4:
+    lines = [f"🔥 UNDER 0.5 FIRST HALF - {now.strftime('%d/%m/%Y')}", ""]
+    for i, p in enumerate(picks, 1):
+        lines.append(f"{i}. {p['home']} vs {p['away']}")
+        lines.append(f"   {p['league']} | {p['time']} | HT 0-0: {p['home_ht']}/6 + {p['away_ht']}/6")
+    lines.append("")
+    lines.append("✅ Tip: Under 0.5 First Half")
+    lines.append("@mpira_colab_254")
+    r = requests.post(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        json={"chat_id": "@mpira_colab_254", "text": "\n".join(lines)},
+        timeout=20,
+    )
+    print("Telegram:", r.status_code, r.text[:300])
