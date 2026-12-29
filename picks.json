@@ -2,40 +2,48 @@
   "date": "29/12/2026",
   "picks": [
     {
-      "home": "Casa Pia",
-      "away": "FC Famalicao",
-      "league": "Primeira Liga",
-      "time": "29/12 21:45",
-      "home_ht": 2,
-      "away_ht": 2,
-      "total": 4
-    },
-    {
-      "home": "Benfica",
-      "away": "Sporting CP",
-      "league": "Primeira Liga",
-      "time": "29/12 23:45",
-      "home_ht": 2,
-      "away_ht": 2,
-      "total": 4
-    },
-    {
-      "home": "Estoril",
-      "away": "Alverca",
-      "league": "Primeira Liga",
-      "time": "30/12 23:15",
-      "home_ht": 2,
-      "away_ht": 2,
-      "total": 4
-    },
-    {
-      "home": "Wrexham",
+      "home": "Derby County",
       "away": "Blackburn Rovers",
       "league": "Championship",
-      "time": "29/12 21:00",
-      "home_ht": 2,
+      "time": "01/01 18:00",
+      "home_ht": 4,
+      "home_games": 6,
       "away_ht": 2,
-      "total": 4
+      "away_games": 6,
+      "total": 6
+    },
+    {
+      "home": "Wycombe Wanderers",
+      "away": "Stevenage",
+      "league": "League One",
+      "time": "29/12 22:45",
+      "home_ht": 2,
+      "home_games": 6,
+      "away_ht": 4,
+      "away_games": 6,
+      "total": 6
+    },
+    {
+      "home": "Blackpool",
+      "away": "Doncaster Rovers",
+      "league": "League One",
+      "time": "01/01 18:00",
+      "home_ht": 3,
+      "home_games": 6,
+      "away_ht": 3,
+      "away_games": 6,
+      "total": 6
+    },
+    {
+      "home": "West Bromwich Albion",
+      "away": "Preston North End",
+      "league": "Championship",
+      "time": "29/12 22:45",
+      "home_ht": 2,
+      "home_games": 6,
+      "away_ht": 3,
+      "away_games": 6,
+      "total": 5
     }
   ]
 }
