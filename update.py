@@ -14,6 +14,18 @@ LEAGUES = [
     ("Primeira Liga", "por.1"),
 ]
 
+try:
+    r = requests.get(
+        "https://sports.core.api.espn.com/v2/sports/soccer/leagues",
+        params={"limit": 1000}, timeout=20)
+    for item in r.json().get("items", []):
+        ref = item.get("$ref", "")
+        slug = ref.rstrip("/").split("/")[-1].split("?")[0]
+        if slug[:3] in ("egy", "mar", "tun", "alg", "rsa", "qat", "uae", "irn", "irq", "jor", "lby", "nga", "gha"):
+            print("LIGI ILIYOPATIKANA:", slug)
+except Exception as e:
+    print("Discovery imeshindwa", e)
+
 months = sorted({(now + timedelta(days=d)).strftime("%Y%m") for d in (-90, -60, -30, 0)})
 history, fixtures, league_ht, seen = {}, [], {}, set()
 
