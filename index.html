@@ -2,107 +2,110 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Over 1.5 Predictions Today | Mpira Colab 254</title>
-<meta name="description" content="Free Over 1.5, Under 2.5 and GG BTTS football predictions today, analysed from last 10 matches.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Predictions Today | Mpira Colab 254</title>
+<meta name="description" content="Over 0.5, Over 1.5, Over 2.5, GG na Accumulator predictions kila siku zilizochambuliwa kwa takwimu. Mpira Colab 254.">
 <style>
 body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:16px}
-h1{color:#22c55e;font-size:26px}
-h2{color:#facc15;margin-top:32px}
-.card{background:#16213a;border-radius:12px;padding:14px;margin:10px 0}
-.tier{background:#22c55e;color:#000;font-weight:bold;padding:2px 8px;border-radius:8px}
-.prob{color:#22c55e;font-weight:bold;font-size:20px}
-button{background:#22c55e;border:0;padding:12px 20px;border-radius:10px;font-weight:bold;font-size:16px}
-input{padding:10px;border-radius:8px;border:0;width:110px}
-#mult{font-size:52px;font-weight:bold;color:#facc15}
-a{color:#38bdf8}
+h1{text-align:center;color:#22c55e;font-size:26px}
+h2{color:#facc15;margin-top:28px}
+.sub{text-align:center;color:#cbd5e1}
+.pick{background:#16213a;border:1px solid #26365e;border-radius:12px;padding:14px;margin:10px 0}
+.teams{font-weight:bold;font-size:17px}
+.meta{color:#94a3b8;font-size:14px;margin-top:4px}
+.tip{color:#22c55e;font-weight:bold;margin-top:6px}
+.tier{background:#facc15;color:#000;border-radius:6px;padding:2px 7px;font-size:13px}
+a.btn{display:block;text-align:center;background:#229ED9;color:#fff;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold;margin:20px 0}
+.combined{background:#14532d;border-radius:12px;padding:14px;text-align:center;font-weight:bold}
+footer{color:#64748b;font-size:13px;text-align:center;margin-top:30px}
+#aviator{background:#16213a;border-radius:12px;padding:20px;text-align:center}
+#mult{font-size:44px;font-weight:bold;color:#22c55e}
+button{background:#22c55e;border:0;padding:12px 26px;border-radius:10px;font-weight:bold;font-size:16px}
 </style>
 </head>
 <body>
 <h1>⚽ Mpira Colab 254</h1>
-<p>Free football predictions, zimechambuliwa kutoka mechi 10 za mwisho za kila team. Zinajisasisha kila siku 8:30 asubuhi.</p>
+<p class="sub">Football predictions za takwimu kila siku<br><span id="date"></span></p>
 
-<h2>🔥 Over 1.5 Full Time - Top 7</h2>
-<div id="over">Inapakia picks...</div>
+<a class="btn" href="https://t.me/mpira_colab_254">📲 Jiunge Telegram @mpira_colab_254</a>
 
-<h2>🛡️ Under 2.5 Full Time - Top 3</h2>
-<div id="under">Inapakia picks...</div>
+<h2>⚽ Over/Under 0.5 Full Time - Top 5</h2>
+<div id="goals05">Inapakia picks...</div>
 
-<h2>✈️ Aviator Demo (Points za Bure)</h2>
-<div class="card">
-<p>Balance: <b id="bal">1000</b> points</p>
-<p id="mult">1.00x</p>
-<input id="bet" type="number" value="100" min="10">
-<button id="play" onclick="play()">Bet &amp; Fly</button>
-<button id="cash" onclick="cashout()" disabled>Cash Out</button>
-<p id="msg"></p>
+<h2>🔥 Over/Under 1.5 Full Time - Top 7</h2>
+<div id="goals15">Inapakia picks...</div>
+
+<h2>🎯 Over/Under 2.5 Full Time - Top 4</h2>
+<div id="goals25">Inapakia picks...</div>
+
+<h2>🥅 GG / No GG Full Time - Top 4</h2>
+<div id="gg">Inapakia picks...</div>
+
+<h2>🏆 Accumulator of the Day - Double Chance</h2>
+<div id="accumulator">Inapakia picks...</div>
+<div id="combined"></div>
+
+<h2>✈️ Aviator Demo</h2>
+<div id="aviator">
+<div id="mult">1.00x</div>
+<p id="aviMsg">Bonyeza Anza, toa pesa kabla haijaanguka</p>
+<button id="aviBtn" onclick="avi()">Anza</button>
 </div>
 
-<h2>🧮 Accumulator Calculator</h2>
-<div class="card">
-<p>Andika odds zikitenganishwa na koma, mfano: 1.30, 1.45, 1.60</p>
-<input id="odds" style="width:220px" placeholder="1.30, 1.45, 1.60">
-<input id="stake" type="number" value="100">
-<button onclick="calc()">Hesabu</button>
-<p id="result"></p>
-</div>
-
-<p>Telegram: <a href="https://t.me/mpira_colab_254">@mpira_colab_254</a></p>
-<p><small>Betting ina hatari. Cheza kwa kiasi unachoweza kupoteza. 18+</small></p>
+<footer>
+Predictions ni za takwimu tu, si uhakika wa ushindi. Cheza kwa uwajibikaji. 18+<br>
+© Mpira Colab 254
+</footer>
 
 <script>
-function show(id, picks, label){
-  const box = document.getElementById(id);
-  if(!picks || !picks.length){ box.innerHTML = "<div class='card'>Hakuna picks bado leo.</div>"; return; }
-  box.innerHTML = picks.map((p,i) =>
-    `<div class="card"><span class="tier">${p.tier}</span> <b>${i+1}. ${p.home} vs ${p.away}</b><br>
-     ${p.league} | ${p.time}<br>
-     ${label}: <span class="prob">${p.probability}%</span></div>`).join("");
+function show(id, list){
+  const el = document.getElementById(id);
+  if(!list || !list.length){
+    el.innerHTML = '<div class="pick">Hakuna mechi iliyopita uchambuzi wetu leo. Hatupost picks dhaifu.</div>';
+    return;
+  }
+  el.innerHTML = list.map((p,i)=>`
+    <div class="pick">
+      <div class="teams">${i+1}. <span class="tier">${p.tier}</span> ${p.home} vs ${p.away}</div>
+      <div class="meta">${p.league} | ${p.time}</div>
+      <div class="tip">✅ Tip: ${p.tip} (${p.probability}%)</div>
+    </div>`).join("");
 }
-fetch("picks.json?v=" + Date.now())
+fetch("picks.json?t=" + Date.now())
   .then(r => r.json())
-  .then(d => { show("over", d.over15, "Over 1.5"); show("under", d.under25, "Under 2.5"); })
-  .catch(() => { document.getElementById("over").innerText = "Picks zinakuja 8:30 asubuhi."; });
-
-let balance = 1000, flying = false, mult = 1, crash = 1, timer = null, stake = 0;
-function play(){
-  stake = Number(document.getElementById("bet").value);
-  if(flying || stake < 10 || stake > balance) return;
-  balance -= stake; flying = true; mult = 1;
-  crash = Math.max(1.01, 0.97 / (1 - Math.random()));
-  document.getElementById("bal").innerText = balance;
-  document.getElementById("msg").innerText = "Ndege inapaa...";
-  document.getElementById("play").disabled = true;
-  document.getElementById("cash").disabled = false;
-  timer = setInterval(() => {
-    mult *= 1.03;
-    document.getElementById("mult").innerText = mult.toFixed(2) + "x ✈️";
-    if(mult >= crash){
-      clearInterval(timer); flying = false;
-      document.getElementById("mult").innerText = crash.toFixed(2) + "x 💥";
-      document.getElementById("msg").innerText = "Imecrash! Umepoteza " + stake + " points.";
-      document.getElementById("play").disabled = false;
-      document.getElementById("cash").disabled = true;
+  .then(d => {
+    document.getElementById("date").textContent = d.date;
+    show("goals05", d.goals05);
+    show("goals15", d.goals15);
+    show("goals25", d.goals25);
+    show("gg", d.gg);
+    show("accumulator", d.accumulator);
+    if(d.accumulator && d.accumulator.length){
+      document.getElementById("combined").innerHTML =
+        `<div class="combined">Combined probability: ${d.combined}%<br>Odds zinazokadiriwa: ${d.combined_odds}</div>`;
     }
-  }, 100);
-}
-function cashout(){
-  if(!flying) return;
-  clearInterval(timer); flying = false;
-  const win = Math.floor(stake * mult);
-  balance += win;
-  document.getElementById("bal").innerText = balance;
-  document.getElementById("msg").innerText = "Umeshinda " + win + " points kwa " + mult.toFixed(2) + "x 🎉";
-  document.getElementById("play").disabled = false;
-  document.getElementById("cash").disabled = true;
-}
-function calc(){
-  const odds = document.getElementById("odds").value.split(",").map(Number).filter(x => x > 1);
-  const stake = Number(document.getElementById("stake").value);
-  if(!odds.length || !stake) return;
-  const total = odds.reduce((a,b) => a*b, 1);
-  document.getElementById("result").innerText =
-    "Total odds: " + total.toFixed(2) + " | Malipo: KSh " + Math.floor(stake * total).toLocaleString();
+  })
+  .catch(() => {
+    ["goals05","goals15","goals25","gg","accumulator"].forEach(id =>
+      document.getElementById(id).textContent = "Picks zinakuja, rudi baadaye.");
+  });
+
+let flying=false, m=1, crash=1, timer;
+function avi(){
+  const btn=document.getElementById("aviBtn"), msg=document.getElementById("aviMsg"), el=document.getElementById("mult");
+  if(!flying){
+    flying=true; m=1; crash=1+Math.random()*Math.random()*8;
+    btn.textContent="Toa Pesa"; msg.textContent="Inaruka...";
+    el.style.color="#22c55e";
+    timer=setInterval(()=>{
+      m*=1.03; el.textContent=m.toFixed(2)+"x";
+      if(m>=crash){ clearInterval(timer); flying=false; el.style.color="#ef4444";
+        msg.textContent="💥 Imeanguka "+crash.toFixed(2)+"x"; btn.textContent="Anza Tena"; }
+    },100);
+  } else {
+    clearInterval(timer); flying=false;
+    msg.textContent="🎉 Umetoa "+m.toFixed(2)+"x"; btn.textContent="Anza Tena";
+  }
 }
 </script>
 </body>
