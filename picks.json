@@ -1,4 +1,61 @@
 {
   "date": "30/12/2026",
-  "picks": []
+  "picks": [
+    {
+      "home": "St Johnstone",
+      "away": "Heart of Midlothian",
+      "league": "Scottish Premiership",
+      "time": "30/12 22:45",
+      "tier": "A",
+      "probability": 94
+    },
+    {
+      "home": "Al Kholood",
+      "away": "Al Hazem",
+      "league": "Saudi Pro League",
+      "time": "31/12 18:10",
+      "tier": "A",
+      "probability": 91
+    },
+    {
+      "home": "Fiorentina",
+      "away": "Lazio",
+      "league": "Serie A",
+      "time": "02/01 17:00",
+      "tier": "A",
+      "probability": 87
+    },
+    {
+      "home": "Al Ettifaq",
+      "away": "Al Fayha",
+      "league": "Saudi Pro League",
+      "time": "31/12 16:10",
+      "tier": "A",
+      "probability": 83
+    },
+    {
+      "home": "Wellington Phoenix",
+      "away": "Newcastle Jets",
+      "league": "Australia A-League",
+      "time": "02/01 07:00",
+      "tier": "A",
+      "probability": 83
+    },
+    {
+      "home": "Al Ittihad",
+      "away": "Al Taawoun",
+      "league": "Saudi Pro League",
+      "time": "31/12 20:00",
+      "tier": "A",
+      "probability": 79
+    },
+    {
+      "home": "Auckland FC",
+      "away": "Adelaide United FC",
+      "league": "Australia A-League",
+      "time": "01/01 07:00",
+      "tier": "A",
+      "probability": 79
+    }
+  ]
 }
