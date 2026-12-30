@@ -5,15 +5,13 @@ EAT = timezone(timedelta(hours=3))
 now = datetime.now(EAT)
 
 LEAGUES = [
-    ("Serie B", "ita.2"), ("La Liga 2", "esp.2"), ("Ligue 2", "fra.2"),
-    ("Primeira Liga", "por.1"), ("Greek Super League", "gre.1"),
-    ("Championship", "eng.2"), ("League One", "eng.3"), ("League Two", "eng.4"),
-    ("Serie A", "ita.1"), ("La Liga", "esp.1"), ("Ligue 1", "fra.1"),
-    ("Scottish Premiership", "sco.1"), ("Turkish Super Lig", "tur.1"),
-    ("Belgian Pro League", "bel.1"), ("Bundesliga 2", "ger.2"),
-    ("Eredivisie", "ned.1"), ("Austrian Bundesliga", "aut.1"),
-    ("Swiss Super League", "sui.1"), ("Danish Superliga", "den.1"),
-    ("Czech First League", "cze.1"),
+    ("Egypt Premier League", "egy.1"),
+    ("Saudi Pro League", "ksa.1"),
+    ("Morocco Botola", "mar.1"),
+    ("Tunisia Ligue 1", "tun.1"),
+    ("Algeria Ligue 1", "alg.1"),
+    ("Greek Super League", "gre.1"),
+    ("Primeira Liga", "por.1"),
 ]
 
 months = sorted({(now + timedelta(days=d)).strftime("%Y%m") for d in (-90, -60, -30, 0)})
@@ -24,6 +22,7 @@ def minute_of(detail):
     return int(m.group(1)) if m else None
 
 for league, code in LEAGUES:
+    found = 0
     for month in months:
         url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard"
         try:
@@ -32,6 +31,7 @@ for league, code in LEAGUES:
         except Exception as e:
             print(league, month, "imeshindwa", e)
             continue
+        found += len(events)
         for ev in events:
             if ev["id"] in seen:
                 continue
@@ -81,6 +81,7 @@ for league, code in LEAGUES:
                     })
             except Exception:
                 continue
+    print(league, code, "mechi zilizopatikana:", found)
 
 def profile(team_id, side):
     games = sorted(history.get(team_id, []), key=lambda x: x["date"], reverse=True)
@@ -107,30 +108,23 @@ for f in fixtures:
         continue
     league_games = league_ht.get(f["league"], [])
     league_avg = sum(league_games) / len(league_games) if len(league_games) >= 20 else 0.95
-
-    # Expected first-half goals for each team: attack vs opponent defence,
-    # pulled halfway toward the league average so small samples do not lie.
     home_xg = (h["scored"] + a["conceded"]) / 2
     away_xg = (a["scored"] + h["conceded"]) / 2
     expected = 0.65 * (home_xg + away_xg) + 0.35 * league_avg
-    # Recent form adjustment
     expected *= 1 + 0.08 * ((h["recent_total"] + a["recent_total"]) / 2 - league_avg)
     probability = math.exp(-max(expected, 0.05))
-
     f.update({"h": h, "a": a, "league_avg": league_avg,
               "expected": expected, "probability": probability})
-
-    if (probability >= 0.55 and h["zeros"] >= 5 and a["zeros"] >= 5
+    print(f["league"], f["home"], "vs", f["away"], round(probability * 100), "%")
+    if (probability >= 0.53 and h["zeros"] >= 5 and a["zeros"] >= 5
             and h["early_games"] <= 4 and a["early_games"] <= 4
             and h["recent_zeros"] >= 2 and a["recent_zeros"] >= 2):
         qualified.append(f)
 
 qualified.sort(key=lambda x: x["probability"], reverse=True)
-picks = qualified[:4]
+picks = qualified[:3]
 
 print("Mechi za leo:", len(fixtures), "zilizopita uchambuzi:", len(qualified))
-for p in picks:
-    print(p["home"], "vs", p["away"], round(p["probability"] * 100), "%")
 
 with open("picks.json", "w") as fh:
     json.dump({"date": now.strftime("%d/%m/%Y"), "picks": [
@@ -157,7 +151,7 @@ if token:
             f"⚠️ UNDER 0.5 FIRST HALF - {now.strftime('%d/%m/%Y')}",
             "",
             "Hakuna pick yenye nguvu leo.",
-            "Hakuna mechi iliyofika 55% baada ya uchambuzi, hatulazimishi bet.",
+            "Hakuna mechi iliyofika 53% baada ya uchambuzi, hatulazimishi bet.",
         ]
     lines.append("@mpira_colab_254")
     r = requests.post(
