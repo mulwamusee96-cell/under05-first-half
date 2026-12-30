@@ -74,22 +74,34 @@ for league, code in LEAGUES:
                 continue
     print(league, code, "mechi:", found)
 
-def profile(team_id, side):
+def chosen_games(team_id, side):
     games = sorted(history.get(team_id, []), key=lambda x: x["date"], reverse=True)
     sided = [g for g in games if g["side"] == side]
-    chosen = sided[:10] if len(sided) >= 6 else games[:10]
+    return sided[:10] if len(sided) >= 6 else games[:10]
+
+def profile(team_id, side):
+    chosen = chosen_games(team_id, side)
     if len(chosen) < 6:
         return None
     recent = chosen[:5]
     return {
         "games": len(chosen),
         "overs": sum(1 for g in chosen if g["total"] >= 2),
+        "under25": sum(1 for g in chosen if g["total"] <= 2),
+        "recent_under25": sum(1 for g in recent if g["total"] <= 2),
         "scored": sum(g["scored"] for g in chosen) / len(chosen),
         "conceded": sum(g["conceded"] for g in chosen) / len(chosen),
         "recent_overs": sum(1 for g in recent if g["total"] >= 2),
         "recent_total": sum(g["total"] for g in recent) / len(recent),
         "btts": sum(1 for g in chosen if g["scored"] > 0 and g["conceded"] > 0),
     }
+
+def expected_goals(f, h, a, league_avg):
+    home_xg = (h["scored"] + a["conceded"]) / 2
+    away_xg = (a["scored"] + h["conceded"]) / 2
+    expected = 0.65 * (home_xg + away_xg) + 0.35 * league_avg
+    expected *= 1 + 0.05 * ((h["recent_total"] + a["recent_total"]) / 2 - league_avg)
+    return max(expected, 0.1)
 
 def head_to_head(home_id, away_id):
     games = [g for g in history.get(home_id, []) if g["opp"] == away_id]
@@ -98,25 +110,22 @@ def head_to_head(home_id, away_id):
         return None
     return sum(1 for g in games if g["total"] >= 2), len(games)
 
+league_avg_map = {k: sum(v) / len(v) for k, v in league_goals.items() if len(v) >= 20}
+
+# OVER 1.5
 analyzed = []
 for f in fixtures:
     h = profile(f["home_id"], "home")
     a = profile(f["away_id"], "away")
     if not h or not a:
         continue
-    league_games = league_goals.get(f["league"], [])
-    league_avg = sum(league_games) / len(league_games) if len(league_games) >= 20 else 2.6
-    home_xg = (h["scored"] + a["conceded"]) / 2
-    away_xg = (a["scored"] + h["conceded"]) / 2
-    expected = 0.65 * (home_xg + away_xg) + 0.35 * league_avg
-    expected *= 1 + 0.05 * ((h["recent_total"] + a["recent_total"]) / 2 - league_avg)
-    expected = max(expected, 0.1)
+    league_avg = league_avg_map.get(f["league"], 2.6)
+    expected = expected_goals(f, h, a, league_avg)
     probability = 1 - math.exp(-expected) * (1 + expected)
     h2h = head_to_head(f["home_id"], f["away_id"])
     if h2h and h2h[1] >= 3:
         probability += 0.03 * (h2h[0] / h2h[1] - 0.7)
     probability = min(max(probability, 0.01), 0.97)
-
     if probability >= 0.78 and h["overs"] >= 7 and a["overs"] >= 7 and h["recent_overs"] >= 3 and a["recent_overs"] >= 3:
         tier = "A"
     elif probability >= 0.74 and h["overs"] >= 6 and a["overs"] >= 6 and h["recent_overs"] >= 3 and a["recent_overs"] >= 3:
@@ -125,9 +134,8 @@ for f in fixtures:
         tier = "C"
     else:
         tier = "D"
-    f.update({"h": h, "a": a, "expected": expected,
-              "probability": probability, "tier": tier, "h2h": h2h})
-    analyzed.append(f)
+    analyzed.append({**f, "h": h, "a": a, "expected": expected,
+                     "probability": probability, "tier": tier, "h2h": h2h})
 
 analyzed.sort(key=lambda x: (x["tier"], -x["probability"]))
 picks, used_teams = [], set()
@@ -138,35 +146,84 @@ for f in analyzed:
     used_teams.update([f["home_id"], f["away_id"]])
     if len(picks) == 7:
         break
+print("Over 1.5 picks:", len(picks))
 
-print("Mechi siku 3:", len(fixtures), "zilizochambuliwa:", len(analyzed), "picks:", len(picks))
-for p in picks:
+# UNDER 2.5 kutoka ligi 2 zenye goals chache zaidi
+league_avgs = sorted((avg, name) for name, avg in league_avg_map.items()
+                      if len(league_goals[name]) >= 30)
+under_leagues = [name for avg, name in league_avgs[:2]]
+print("Ligi za Under 2.5:", [(name, round(avg, 2)) for avg, name in league_avgs[:2]])
+
+under_analyzed = []
+for f in fixtures:
+    if f["league"] not in under_leagues:
+        continue
+    if f["home_id"] in used_teams or f["away_id"] in used_teams:
+        continue
+    h = profile(f["home_id"], "home")
+    a = profile(f["away_id"], "away")
+    if not h or not a:
+        continue
+    expected = expected_goals(f, h, a, league_avg_map[f["league"]])
+    probability = math.exp(-expected) * (1 + expected + expected ** 2 / 2)
+    if probability >= 0.72 and h["under25"] >= 7 and a["under25"] >= 7 and h["recent_under25"] >= 3 and a["recent_under25"] >= 3:
+        tier = "A"
+    elif probability >= 0.65 and h["under25"] >= 6 and a["under25"] >= 6:
+        tier = "B"
+    else:
+        tier = "C"
+    under_analyzed.append({**f, "h": h, "a": a, "expected": expected,
+                           "probability": probability, "tier": tier})
+
+under_analyzed.sort(key=lambda x: (x["tier"], -x["probability"]))
+under_picks, under_used = [], set()
+for f in under_analyzed:
+    if f["home_id"] in under_used or f["away_id"] in under_used:
+        continue
+    under_picks.append(f)
+    under_used.update([f["home_id"], f["away_id"]])
+    if len(under_picks) == 3:
+        break
+print("Under 2.5 picks:", len(under_picks))
+for p in under_picks:
     print(p["tier"], p["home"], "vs", p["away"], round(p["probability"] * 100), "%")
 
 with open("picks.json", "w") as fh:
-    json.dump({"date": now.strftime("%d/%m/%Y"), "picks": [
-        {"home": p["home"], "away": p["away"], "league": p["league"],
-         "time": p["date"].strftime("%d/%m %H:%M"), "tier": p["tier"],
-         "probability": round(p["probability"] * 100)} for p in picks
-    ]}, fh, ensure_ascii=False, indent=2)
+    json.dump({"date": now.strftime("%d/%m/%Y"),
+               "over15": [{"home": p["home"], "away": p["away"], "league": p["league"],
+                           "time": p["date"].strftime("%d/%m %H:%M"), "tier": p["tier"],
+                           "probability": round(p["probability"] * 100)} for p in picks],
+               "under25": [{"home": p["home"], "away": p["away"], "league": p["league"],
+                            "time": p["date"].strftime("%d/%m %H:%M"), "tier": p["tier"],
+                            "probability": round(p["probability"] * 100)} for p in under_picks]},
+              fh, ensure_ascii=False, indent=2)
 
 token = os.environ.get("TELEGRAM_BOT_TOKEN")
 if token:
     lines = [f"🔥 OVER 1.5 FULL TIME - TOP 7 - {now.strftime('%d/%m/%Y')}", ""]
-    if picks:
-        for i, p in enumerate(picks, 1):
+    for i, p in enumerate(picks, 1):
+        h, a = p["h"], p["a"]
+        lines.append(f"{i}. [{p['tier']}] {p['home']} vs {p['away']}")
+        lines.append(f"   {p['league']} | {p['date'].strftime('%d/%m %H:%M')} | Over 1.5: {round(p['probability'] * 100)}%")
+        lines.append(f"   Over 1.5: {h['overs']}/{h['games']} + {a['overs']}/{a['games']} | Mwisho 5: {h['recent_overs']}/5 + {a['recent_overs']}/5")
+        lines.append(f"   Goals zinazotarajiwa: {p['expected']:.2f} | BTTS: {h['btts']}/{h['games']} + {a['btts']}/{a['games']}")
+        if p["h2h"]:
+            lines.append(f"   Head to head Over 1.5: {p['h2h'][0]}/{p['h2h'][1]}")
+    lines.append("")
+    lines.append("✅ Tip: Over 1.5 Full Time")
+    if under_picks:
+        lines.append("")
+        lines.append("🛡️ UNDER 2.5 FULL TIME - TOP 3")
+        lines.append(f"Ligi zenye goals chache: {', '.join(under_leagues)}")
+        lines.append("")
+        for i, p in enumerate(under_picks, 1):
             h, a = p["h"], p["a"]
             lines.append(f"{i}. [{p['tier']}] {p['home']} vs {p['away']}")
-            lines.append(f"   {p['league']} | {p['date'].strftime('%d/%m %H:%M')} | Over 1.5: {round(p['probability'] * 100)}%")
-            lines.append(f"   Over 1.5: {h['overs']}/{h['games']} + {a['overs']}/{a['games']} | Mwisho 5: {h['recent_overs']}/5 + {a['recent_overs']}/5")
-            lines.append(f"   Goals zinazotarajiwa: {p['expected']:.2f} | BTTS: {h['btts']}/{h['games']} + {a['btts']}/{a['games']}")
-            if p["h2h"]:
-                lines.append(f"   Head to head Over 1.5: {p['h2h'][0]}/{p['h2h'][1]}")
+            lines.append(f"   {p['league']} | {p['date'].strftime('%d/%m %H:%M')} | Under 2.5: {round(p['probability'] * 100)}%")
+            lines.append(f"   Under 2.5: {h['under25']}/{h['games']} + {a['under25']}/{a['games']} | Mwisho 5: {h['recent_under25']}/5 + {a['recent_under25']}/5")
+            lines.append(f"   Goals zinazotarajiwa: {p['expected']:.2f}")
         lines.append("")
-        lines.append("✅ Tip: Over 1.5 Full Time")
-        lines.append("Tier A = uhakika mkubwa zaidi, D = ya mwisho kukamilisha 7")
-    else:
-        lines.append("Hakuna mechi zenye data ya kutosha leo.")
+        lines.append("✅ Tip: Under 2.5 Full Time")
     lines.append("@mpira_colab_254")
     r = requests.post(
         f"https://api.telegram.org/bot{token}/sendMessage",
