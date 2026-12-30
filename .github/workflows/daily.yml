@@ -20,6 +20,7 @@ jobs:
       - run: python update.py
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
