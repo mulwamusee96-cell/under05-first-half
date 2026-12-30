@@ -3,36 +3,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Under 0.5 First Half</title>
+<title>Over 1.5 Predictions Today | Mpira Colab 254</title>
+<meta name="description" content="Free Over 1.5, Under 2.5 and GG BTTS football predictions today, analysed from last 10 matches.">
 <style>
-body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:20px}
-h1{text-align:center;color:#22c55e}
-.sub{text-align:center;color:#cbd5e1}
-.card{background:#162033;border:1px solid #22c55e;border-radius:14px;padding:16px;margin:14px auto;max-width:520px}
-.pick{color:#22c55e;font-weight:bold}
-.small{color:#cbd5e1;font-size:14px}
+body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:16px}
+h1{color:#22c55e;font-size:26px}
+h2{color:#facc15;margin-top:32px}
+.card{background:#16213a;border-radius:12px;padding:14px;margin:10px 0}
+.tier{background:#22c55e;color:#000;font-weight:bold;padding:2px 8px;border-radius:8px}
+.prob{color:#22c55e;font-weight:bold;font-size:20px}
+button{background:#22c55e;border:0;padding:12px 20px;border-radius:10px;font-weight:bold;font-size:16px}
+input{padding:10px;border-radius:8px;border:0;width:110px}
+#mult{font-size:52px;font-weight:bold;color:#facc15}
+a{color:#38bdf8}
 </style>
 </head>
 <body>
-<h1>Under 0.5 First Half</h1>
-<p class="sub">Teams 4 za leo - 0-0 Half Time</p>
-<div id="list"><p class="sub">Inapakia teams...</p></div>
+<h1>⚽ Mpira Colab 254</h1>
+<p>Free football predictions, zimechambuliwa kutoka mechi 10 za mwisho za kila team. Zinajisasisha kila siku 8:30 asubuhi.</p>
+
+<h2>🔥 Over 1.5 Full Time - Top 7</h2>
+<div id="over">Inapakia picks...</div>
+
+<h2>🛡️ Under 2.5 Full Time - Top 3</h2>
+<div id="under">Inapakia picks...</div>
+
+<h2>✈️ Aviator Demo (Points za Bure)</h2>
+<div class="card">
+<p>Balance: <b id="bal">1000</b> points</p>
+<p id="mult">1.00x</p>
+<input id="bet" type="number" value="100" min="10">
+<button id="play" onclick="play()">Bet &amp; Fly</button>
+<button id="cash" onclick="cashout()" disabled>Cash Out</button>
+<p id="msg"></p>
+</div>
+
+<h2>🧮 Accumulator Calculator</h2>
+<div class="card">
+<p>Andika odds zikitenganishwa na koma, mfano: 1.30, 1.45, 1.60</p>
+<input id="odds" style="width:220px" placeholder="1.30, 1.45, 1.60">
+<input id="stake" type="number" value="100">
+<button onclick="calc()">Hesabu</button>
+<p id="result"></p>
+</div>
+
+<p>Telegram: <a href="https://t.me/mpira_colab_254">@mpira_colab_254</a></p>
+<p><small>Betting ina hatari. Cheza kwa kiasi unachoweza kupoteza. 18+</small></p>
+
 <script>
-fetch('picks.json?v=' + Date.now())
-.then(r => r.json())
-.then(d => {
-  document.getElementById('list').innerHTML =
-    '<p class="sub">' + d.date + '</p>' +
-    d.picks.map((p,i) =>
-      '<div class="card"><b>' + (i+1) + '. ' + p.home + ' vs ' + p.away + '</b><br>' +
-      '<span class="small">' + p.league + ' | ' + p.time + ' EAT</span><br>' +
-      '<span class="pick">Under 0.5 First Half</span><br>' +
-      '<span class="small">0-0 HT: ' + p.home_ht + '/6 + ' + p.away_ht + '/6 = ' + p.total + '/12</span></div>'
-    ).join('');
-})
-.catch(() => {
-  document.getElementById('list').innerHTML = '<p class="sub">Teams zinatayarishwa, rudi baada ya muda mfupi.</p>';
-});
+function show(id, picks, label){
+  const box = document.getElementById(id);
+  if(!picks || !picks.length){ box.innerHTML = "<div class='card'>Hakuna picks bado leo.</div>"; return; }
+  box.innerHTML = picks.map((p,i) =>
+    `<div class="card"><span class="tier">${p.tier}</span> <b>${i+1}. ${p.home} vs ${p.away}</b><br>
+     ${p.league} | ${p.time}<br>
+     ${label}: <span class="prob">${p.probability}%</span></div>`).join("");
+}
+fetch("picks.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(d => { show("over", d.over15, "Over 1.5"); show("under", d.under25, "Under 2.5"); })
+  .catch(() => { document.getElementById("over").innerText = "Picks zinakuja 8:30 asubuhi."; });
+
+let balance = 1000, flying = false, mult = 1, crash = 1, timer = null, stake = 0;
+function play(){
+  stake = Number(document.getElementById("bet").value);
+  if(flying || stake < 10 || stake > balance) return;
+  balance -= stake; flying = true; mult = 1;
+  crash = Math.max(1.01, 0.97 / (1 - Math.random()));
+  document.getElementById("bal").innerText = balance;
+  document.getElementById("msg").innerText = "Ndege inapaa...";
+  document.getElementById("play").disabled = true;
+  document.getElementById("cash").disabled = false;
+  timer = setInterval(() => {
+    mult *= 1.03;
+    document.getElementById("mult").innerText = mult.toFixed(2) + "x ✈️";
+    if(mult >= crash){
+      clearInterval(timer); flying = false;
+      document.getElementById("mult").innerText = crash.toFixed(2) + "x 💥";
+      document.getElementById("msg").innerText = "Imecrash! Umepoteza " + stake + " points.";
+      document.getElementById("play").disabled = false;
+      document.getElementById("cash").disabled = true;
+    }
+  }, 100);
+}
+function cashout(){
+  if(!flying) return;
+  clearInterval(timer); flying = false;
+  const win = Math.floor(stake * mult);
+  balance += win;
+  document.getElementById("bal").innerText = balance;
+  document.getElementById("msg").innerText = "Umeshinda " + win + " points kwa " + mult.toFixed(2) + "x 🎉";
+  document.getElementById("play").disabled = false;
+  document.getElementById("cash").disabled = true;
+}
+function calc(){
+  const odds = document.getElementById("odds").value.split(",").map(Number).filter(x => x > 1);
+  const stake = Number(document.getElementById("stake").value);
+  if(!odds.length || !stake) return;
+  const total = odds.reduce((a,b) => a*b, 1);
+  document.getElementById("result").innerText =
+    "Total odds: " + total.toFixed(2) + " | Malipo: KSh " + Math.floor(stake * total).toLocaleString();
+}
 </script>
 </body>
 </html>
