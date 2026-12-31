@@ -3,72 +3,155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mpira Colab 254</title>
+<title>Football Predictions Today | Mpira Colab 254</title>
+<meta name="description" content="Over 0.5, Over 1.5, Over 2.5, GG na Accumulator predictions kila siku zilizochambuliwa kwa takwimu. Mpira Colab 254.">
 <style>
-body{font-family:Arial,sans-serif;background:#0f172a;color:#fff;margin:0;padding:16px}
-h1{text-align:center;color:#22c55e}
-.card{background:#1e293b;border-radius:14px;padding:16px;margin:14px 0}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-size:16px;font-weight:bold;margin-top:10px}
-.telegram{background:#229ed9}
-.vip{border:2px solid #f59e0b}
-.price{font-size:20px;font-weight:bold;color:#f59e0b}
+body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:16px}
+h1{text-align:center;color:#22c55e;font-size:26px}
+h2{color:#facc15;margin-top:28px}
+.sub{text-align:center;color:#cbd5e1}
+.pick{background:#16213a;border:1px solid #26365e;border-radius:12px;padding:14px;margin:10px 0}
+.teams{font-weight:bold;font-size:17px}
+.meta{color:#94a3b8;font-size:14px;margin-top:4px}
+.tip{color:#22c55e;font-weight:bold;margin-top:6px}
+.tier{background:#facc15;color:#000;border-radius:6px;padding:2px 7px;font-size:13px}
+a.btn{display:block;text-align:center;background:#229ED9;color:#fff;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold;margin:20px 0}
+.combined{background:#14532d;border-radius:12px;padding:14px;text-align:center;font-weight:bold}
+footer{color:#64748b;font-size:13px;text-align:center;margin-top:30px}
+#aviator{background:#16213a;border-radius:12px;padding:20px;text-align:center}
+#mult{font-size:44px;font-weight:bold;color:#22c55e}
+button{background:#22c55e;border:0;padding:12px 26px;border-radius:10px;font-weight:bold;font-size:16px}
+.price{color:#facc15;font-weight:bold;font-size:20px;margin-top:8px}
+.vip button{display:block;width:100%;margin-top:12px;cursor:pointer}
+.vip .note{color:#cbd5e1;font-size:14px;margin:10px 0 0}
+.vip .note:empty{display:none}
+.vip .note a{color:#38bdf8}
 </style>
 </head>
 <body>
+<h1>⚽ Mpira Colab 254</h1>
+<p class="sub">Football predictions za takwimu kila siku<br><span id="date"></span></p>
 
-<h1>⚽ MPIRA COLAB 254</h1>
-<p style="text-align:center">Tips kila siku saa 2:30 asubuhi</p>
+<a class="btn" href="https://t.me/mpira_colab_254">📲 Jiunge Telegram @mpira_colab_254</a>
 
-<button class="telegram" onclick="window.open('https://t.me/mpira_colab_254')">Jiunge Telegram @mpira_colab_254</button>
-<button onclick="alert('Arifa zitaunganishwa hapa')">🔔 Washa Arifa za Saa 2:30</button>
+<h2>⚽ Over/Under 0.5 Full Time - Top 5</h2>
+<div id="goals05">Inapakia picks...</div>
 
-<div class="card">
-<h2>🆓 FREE TIPS ZA LEO</h2>
-<p>1. Team A vs Team B<br>Tip: Over 2.5 | Odds: 1.80</p>
-<p>2. Team A vs Team B<br>Tip: GG | Odds: 1.70</p>
-<p><b>Total Odds: 3.06</b></p>
+<h2>🔥 Over/Under 1.5 Full Time - Top 7</h2>
+<div id="goals15">Inapakia picks...</div>
+
+<h2>🎯 Over/Under 2.5 Full Time - Top 4</h2>
+<div id="goals25">Inapakia picks...</div>
+
+<h2>🥅 GG / No GG Full Time - Top 4</h2>
+<div id="gg">Inapakia picks...</div>
+
+<h2>🏆 Accumulator of the Day - Double Chance</h2>
+<div id="accumulator">Inapakia picks...</div>
+<div id="combined"></div>
+
+<h2>🔒 VIP 1 - 3 Odds</h2>
+<div class="pick vip">
+  <div class="teams">🔒 Imefungwa</div>
+  <div class="price">KSh 70 / 2 Days</div>
+  <button type="button" onclick="lipa(this)" aria-label="Lipa Ufungue VIP 1">Lipa Ufungue</button>
+  <p class="note" role="status"></p>
 </div>
 
-<div class="card vip">
-<h2>🔒 VIP 1 - 3 ODDS</h2>
-<p class="price">KSh 70 / 2 Days</p>
-<button onclick="lipa('VIP 1',70)">Lipa Ufungue</button>
+<h2>🔒 VIP 2 - 5 Odds</h2>
+<div class="pick vip">
+  <div class="teams">🔒 Imefungwa</div>
+  <div class="price">KSh 120 / 2 Days</div>
+  <button type="button" onclick="lipa(this)" aria-label="Lipa Ufungue VIP 2">Lipa Ufungue</button>
+  <p class="note" role="status"></p>
 </div>
 
-<div class="card vip">
-<h2>🔒 VIP 2 - 5 ODDS</h2>
-<p class="price">KSh 120 / 2 Days</p>
-<button onclick="lipa('VIP 2',120)">Lipa Ufungue</button>
+<h2>🔒 VIP 3 - 7 Odds</h2>
+<div class="pick vip">
+  <div class="teams">🔒 Imefungwa</div>
+  <div class="price">KSh 180 / 2 Days</div>
+  <button type="button" onclick="lipa(this)" aria-label="Lipa Ufungue VIP 3">Lipa Ufungue</button>
+  <p class="note" role="status"></p>
 </div>
 
-<div class="card vip">
-<h2>🔒 VIP 3 - 7 ODDS</h2>
-<p class="price">KSh 180 / 2 Days</p>
-<button onclick="lipa('VIP 3',180)">Lipa Ufungue</button>
-</div>
-
-<div class="card vip">
 <h2>👑 VIP ALL</h2>
-<p>VIP 1 + VIP 2 + VIP 3</p>
-<p class="price">KSh 250 / 2 Days</p>
-<button onclick="lipa('VIP ALL',250)">Lipa Ufungue</button>
+<div class="pick vip">
+  <div class="teams">🔒 Imefungwa: VIP 1 + VIP 2 + VIP 3</div>
+  <div class="price">KSh 250 / 2 Days</div>
+  <button type="button" onclick="lipa(this)" aria-label="Lipa Ufungue VIP ALL">Lipa Ufungue</button>
+  <p class="note" role="status"></p>
 </div>
 
-<div class="card">
-<h2>📊 VIP RESULTS ZA JANA</h2>
-<p>VIP 1: WON ✅</p>
-<p>VIP 2: WON ✅</p>
-<p>VIP 3: LOST ❌</p>
+<h2>📊 VIP Results za Jana</h2>
+<div class="pick">Hakuna matokeo ya VIP ya jana bado.</div>
+
+<h2>✈️ Aviator Demo</h2>
+<div id="aviator">
+<div id="mult">1.00x</div>
+<p id="aviMsg">Bonyeza Anza, toa pesa kabla haijaanguka</p>
+<button id="aviBtn" onclick="avi()">Anza</button>
 </div>
+
+<footer>
+Predictions ni za takwimu tu, si uhakika wa ushindi. Cheza kwa uwajibikaji. 18+<br>
+© Mpira Colab 254
+</footer>
 
 <script>
-function lipa(vip,bei){
-  let namba = prompt(vip+" - KSh "+bei+"\nWeka namba yako ya M-Pesa:");
-  if(namba){
-    alert("Asante! Payment ya "+vip+" kwa namba "+namba+" itaunganishwa na Paystack.");
+function show(id, list){
+  const el = document.getElementById(id);
+  if(!list || !list.length){
+    el.innerHTML = '<div class="pick">Hakuna mechi iliyopita uchambuzi wetu leo. Hatupost picks dhaifu.</div>';
+    return;
+  }
+  el.innerHTML = list.map((p,i)=>`
+    <div class="pick">
+      <div class="teams">${i+1}. <span class="tier">${p.tier}</span> ${p.home} vs ${p.away}</div>
+      <div class="meta">${p.league} | ${p.time}</div>
+      <div class="tip">✅ Tip: ${p.tip} (${p.probability}%)</div>
+    </div>`).join("");
+}
+fetch("picks.json?t=" + Date.now())
+  .then(r => r.json())
+  .then(d => {
+    document.getElementById("date").textContent = d.date;
+    show("goals05", d.goals05);
+    show("goals15", d.goals15);
+    show("goals25", d.goals25);
+    show("gg", d.gg);
+    show("accumulator", d.accumulator);
+    if(d.accumulator && d.accumulator.length){
+      document.getElementById("combined").innerHTML =
+        `<div class="combined">Combined probability: ${d.combined}%<br>Odds zinazokadiriwa: ${d.combined_odds}</div>`;
+    }
+  })
+  .catch(() => {
+    ["goals05","goals15","goals25","gg","accumulator"].forEach(id =>
+      document.getElementById(id).textContent = "Picks zinakuja, rudi baadaye.");
+  });
+
+// Malipo bado hayajaunganishwa: kitufe kinaonyesha taarifa tu.
+function lipa(btn){
+  btn.nextElementSibling.innerHTML = 'Malipo ya M-Pesa bado hayajaanza hapa. Usitume pesa kwa sasa. Fuata taarifa kwenye <a href="https://t.me/mpira_colab_254">@mpira_colab_254</a>.';
+}
+
+let flying=false, m=1, crash=1, timer;
+function avi(){
+  const btn=document.getElementById("aviBtn"), msg=document.getElementById("aviMsg"), el=document.getElementById("mult");
+  if(!flying){
+    flying=true; m=1; crash=1+Math.random()*Math.random()*8;
+    btn.textContent="Toa Pesa"; msg.textContent="Inaruka...";
+    el.style.color="#22c55e";
+    timer=setInterval(()=>{
+      m*=1.03; el.textContent=m.toFixed(2)+"x";
+      if(m>=crash){ clearInterval(timer); flying=false; el.style.color="#ef4444";
+        msg.textContent="💥 Imeanguka "+crash.toFixed(2)+"x"; btn.textContent="Anza Tena"; }
+    },100);
+  } else {
+    clearInterval(timer); flying=false;
+    msg.textContent="🎉 Umetoa "+m.toFixed(2)+"x"; btn.textContent="Anza Tena";
   }
 }
 </script>
-
 </body>
 </html>
